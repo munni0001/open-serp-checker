@@ -91,6 +91,10 @@ class Database:
         proj_cols = {row[1] for row in cursor.execute('PRAGMA table_info(projects)').fetchall()}
         if 'default_proxy_id' not in proj_cols:
             cursor.execute("ALTER TABLE projects ADD COLUMN default_proxy_id INTEGER REFERENCES proxies(id) ON DELETE SET NULL")
+        if 'default_engine' not in proj_cols:
+            cursor.execute("ALTER TABLE projects ADD COLUMN default_engine TEXT NOT NULL DEFAULT 'google'")
+        if 'google_variant' not in proj_cols:
+            cursor.execute("ALTER TABLE projects ADD COLUMN google_variant TEXT NOT NULL DEFAULT 'legacy'")
 
         kw_cols = {row[1] for row in cursor.execute('PRAGMA table_info(keywords)').fetchall()}
         if 'proxy_id' not in kw_cols:
@@ -265,6 +269,8 @@ class Database:
             created_at=datetime.fromisoformat(row[8]),
             updated_at=datetime.fromisoformat(row[9]),
             default_proxy_id=row[10] if len(row) > 10 else None,
+            default_engine=row[11] if len(row) > 11 else "google",
+            google_variant=row[12] if len(row) > 12 else "legacy",
         )
 
     def create_project(self, project: Project) -> int:
@@ -303,9 +309,9 @@ class Database:
 
     def update_project(self, project_id: int, **fields) -> None:
         allowed = {
-            'name', 'description', 'domain', 'default_geo',
+            'name', 'description', 'domain', 'default_geo', 'default_engine',
             'default_interval_hours', 'default_max_position', 'default_results_per_page',
-            'default_proxy_id',
+            'default_proxy_id', 'google_variant',
         }
         nullable = {'default_proxy_id'}
         updates = {

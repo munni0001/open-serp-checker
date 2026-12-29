@@ -65,10 +65,25 @@
             </div>
             <div style="margin-top: 18px;">
                 <div style="font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px;">Keyword defaults</div>
+                <datalist id="geoOptions">
+                    <option value="us"><option value="uk"><option value="ca"><option value="au">
+                    <option value="de"><option value="fr"><option value="in"><option value="sg">
+                    <option value="nl"><option value="ie"><option value="nz"><option value="za">
+                </datalist>
                 <div class="grid-4">
                     <div class="field">
+                        <label for="fEngine">Engine</label>
+                        <select id="fEngine">
+                            <option value="google">google</option>
+                            <option value="bing">bing (no proxy needed)</option>
+                            <option value="dataforseo">dataforseo (paid API)</option>
+                            <option value="serper">serper (paid API)</option>
+                            <option value="searxng">searxng (self-hosted)</option>
+                        </select>
+                    </div>
+                    <div class="field">
                         <label for="fGeo">Geo</label>
-                        <input id="fGeo" value="us" maxlength="4">
+                        <input id="fGeo" value="us" maxlength="4" list="geoOptions" placeholder="us / uk / ca…">
                     </div>
                     <div class="field">
                         <label for="fInterval">Interval (h)</label>
@@ -76,11 +91,20 @@
                     </div>
                     <div class="field">
                         <label for="fMaxPos">Max position</label>
-                        <input id="fMaxPos" type="number" min="1" value="100">
+                        <input id="fMaxPos" type="number" min="1" value="50">
                     </div>
+                </div>
+                <div class="grid-4" style="margin-top: 14px;">
                     <div class="field">
                         <label for="fRpp">Results/page</label>
-                        <input id="fRpp" type="number" min="10" step="10" value="10">
+                        <input id="fRpp" type="number" min="10" step="10" value="30">
+                    </div>
+                    <div class="field">
+                        <label for="fGoogleVariant">Google mint variant</label>
+                        <select id="fGoogleVariant">
+                            <option value="legacy">A — legacy (direct /search)</option>
+                            <option value="new">B — typing-mint + humanize</option>
+                        </select>
                     </div>
                 </div>
             </div>
@@ -133,10 +157,12 @@
             name: document.getElementById('fName').value.trim(),
             domain: document.getElementById('fDomain').value.trim(),
             description: document.getElementById('fDesc').value.trim(),
+            default_engine: document.getElementById('fEngine').value,
+            google_variant: document.getElementById('fGoogleVariant').value,
             default_geo: document.getElementById('fGeo').value.trim() || 'us',
             default_interval_hours: parseInt(document.getElementById('fInterval').value, 10) || 24,
-            default_max_position: parseInt(document.getElementById('fMaxPos').value, 10) || 100,
-            default_results_per_page: parseInt(document.getElementById('fRpp').value, 10) || 10,
+            default_max_position: parseInt(document.getElementById('fMaxPos').value, 10) || 50,
+            default_results_per_page: parseInt(document.getElementById('fRpp').value, 10) || 30,
         };
         try {
             const p = await api('/projects', { method: 'POST', body });

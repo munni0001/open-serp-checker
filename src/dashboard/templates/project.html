@@ -37,16 +37,42 @@
                 <input id="eDesc" value="{{ project.description }}">
             </div>
         </div>
+        <datalist id="geoOpts">
+            <option value="us"><option value="uk"><option value="ca"><option value="au">
+            <option value="de"><option value="fr"><option value="in"><option value="sg">
+            <option value="nl"><option value="ie"><option value="nz"><option value="za">
+        </datalist>
         <div style="margin-top: 18px;">
             <div style="font-size: 12px; color: var(--text-faint); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 10px;">Keyword defaults (applies to new keywords only)</div>
             <div class="grid-4">
-                <div class="field"><label>Geo</label><input id="eGeo" value="{{ project.default_geo }}"></div>
+                <div class="field">
+                    <label>Engine</label>
+                    <select id="eEngine">
+                        <option value="google"{% if project.default_engine == 'google' %} selected{% endif %}>google</option>
+                        <option value="bing"{% if project.default_engine == 'bing' %} selected{% endif %}>bing (no proxy needed)</option>
+                        <option value="dataforseo"{% if project.default_engine == 'dataforseo' %} selected{% endif %}>dataforseo (paid API)</option>
+                        <option value="serper"{% if project.default_engine == 'serper' %} selected{% endif %}>serper (paid API)</option>
+                        <option value="searxng"{% if project.default_engine == 'searxng' %} selected{% endif %}>searxng (self-hosted)</option>
+                    </select>
+                </div>
+                <div class="field"><label>Geo</label><input id="eGeo" value="{{ project.default_geo }}" list="geoOpts" placeholder="us / uk / ca…"></div>
                 <div class="field"><label>Interval (h)</label><input id="eInterval" type="number" min="1" value="{{ project.default_interval_hours }}"></div>
                 <div class="field"><label>Max position</label><input id="eMaxPos" type="number" min="1" value="{{ project.default_max_position }}"></div>
-                <div class="field"><label>Results/page</label><input id="eRpp" type="number" min="10" step="10" value="{{ project.default_results_per_page }}"></div>
             </div>
-            <div class="grid" style="margin-top: 14px;">
+            <div class="grid-4" style="margin-top: 14px;">
                 <div class="field">
+                    <label>Results/page</label>
+                    <input id="eRpp" type="number" min="10" step="10" value="{{ project.default_results_per_page }}">
+                </div>
+                <div class="field">
+                    <label>Google mint variant</label>
+                    <select id="eGoogleVariant">
+                        <option value="legacy"{% if project.google_variant == 'legacy' %} selected{% endif %}>A — legacy (direct /search)</option>
+                        <option value="new"{% if project.google_variant == 'new' %} selected{% endif %}>B — typing-mint + humanize</option>
+                    </select>
+                    <div class="hint">B defaults to DataImpulse proxy if none set.</div>
+                </div>
+                <div class="field" style="grid-column: span 2;">
                     <label for="eProxy">Default proxy</label>
                     <select id="eProxy">
                         <option value="">(none — env / direct)</option>
@@ -175,6 +201,7 @@
 <script>
     const PROJECT_ID = {{ project.id }};
     const PROJECT_DEFAULTS = {
+        default_engine: "{{ project.default_engine }}",
         default_geo: "{{ project.default_geo }}",
         default_interval_hours: {{ project.default_interval_hours }},
         default_max_position: {{ project.default_max_position }},
@@ -218,6 +245,8 @@
             name: document.getElementById('eName').value.trim(),
             domain: document.getElementById('eDomain').value.trim(),
             description: document.getElementById('eDesc').value.trim(),
+            default_engine: document.getElementById('eEngine').value,
+            google_variant: document.getElementById('eGoogleVariant').value,
             default_geo: document.getElementById('eGeo').value.trim() || 'us',
             default_interval_hours: parseInt(document.getElementById('eInterval').value, 10),
             default_max_position: parseInt(document.getElementById('eMaxPos').value, 10),

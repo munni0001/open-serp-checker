@@ -93,9 +93,8 @@ class SerpScraper:
     def _resolve_proxy(self, keyword: Keyword, project: Project, override):
         """Returns the Proxy object (or override, or a URL string, or None).
 
-        Priority: explicit override → keyword.proxy_id → project.default_proxy_id → env → None.
-        Callers use build_proxy_url() to shape it into a request URL, and read
-        blocklist fields off the Proxy object directly.
+        Priority: explicit override → keyword.proxy_id → project.default_proxy_id →
+                  DataImpulse (if google+variant=new) → env → None.
         """
         if override is not None:
             return override
@@ -107,6 +106,12 @@ class SerpScraper:
             p = self.db.get_proxy(project.default_proxy_id)
             if p:
                 return p
+        # Variant 'new' Google mint ships against DataImpulse rotating by default —
+        # it's the pool we've validated the typing-mint flow against (3/3 × 20/20).
+        if keyword.engine == "google" and project.google_variant == "new":
+            for p in self.db.list_proxies():
+                if (p.provider or "").lower() == "dataimpulse":
+                    return p
         return settings.serp_proxy_url  # str or None
 
     async def scrape_keyword(self, keyword: Keyword, project: Project, proxy=None) -> KeywordResult:
@@ -152,6 +157,7 @@ class SerpScraper:
                     capture_exit_ip=capture_ip,
                     blocklist_check=blocklist_check,
                     mode=mode,
+                    variant=project.google_variant,
                 )
                 match = google.parse(
                     html, project.domain or "", keyword.max_position,

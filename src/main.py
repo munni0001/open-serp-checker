@@ -39,9 +39,11 @@ class ProjectCreate(BaseModel):
     description: str = ""
     domain: str = ""
     default_geo: str = "us"
+    default_engine: str = "google"
+    google_variant: str = "legacy"
     default_interval_hours: int = 24
     default_max_position: int = 100
-    default_results_per_page: int = 10
+    default_results_per_page: int = 30
 
 
 class ProjectPatch(BaseModel):
@@ -49,6 +51,8 @@ class ProjectPatch(BaseModel):
     description: Optional[str] = None
     domain: Optional[str] = None
     default_geo: Optional[str] = None
+    default_engine: Optional[str] = None
+    google_variant: Optional[str] = None
     default_interval_hours: Optional[int] = None
     default_max_position: Optional[int] = None
     default_results_per_page: Optional[int] = None
