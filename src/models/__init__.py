@@ -28,9 +28,11 @@ class Project(BaseModel):
     description: Optional[str] = ""
     domain: Optional[str] = ""
     default_geo: str = "us"
+    default_engine: str = "google"
+    google_variant: str = "legacy"  # 'legacy' | 'new' — 'new' uses typing-mint + humanize (google_identity_new)
     default_interval_hours: int = 24
     default_max_position: int = 100
-    default_results_per_page: int = 10
+    default_results_per_page: int = 30
     default_proxy_id: Optional[int] = None
     created_at: datetime = Field(default_factory=datetime.utcnow)
     updated_at: datetime = Field(default_factory=datetime.utcnow)

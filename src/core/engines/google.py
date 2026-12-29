@@ -298,6 +298,7 @@ async def fetch(
     blocklist_check: Optional[Callable[[str], bool]] = None,
     max_ip_retries: int = 1,
     mode: str = "identity",
+    variant: str = "legacy",
 ) -> Tuple[str, str, Optional[str]]:
     """Fetch a Google SERP. Returns (html, final_url, exit_ip).
 
@@ -330,7 +331,10 @@ async def fetch(
     `results_per_page` is accepted for signature stability but ignored —
     Google returns ~10/page now that `num` is dead; pagination is separate.
     """
-    from src.core.engines import google_identity as gi
+    if variant == "new":
+        from src.core.engines import google_identity_new as gi
+    else:
+        from src.core.engines import google_identity as gi
 
     proxy_dict = _proxy_url_to_dict(proxy)
     timeout_ms = int(timeout * 1000)

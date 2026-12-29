@@ -27,6 +27,9 @@ venv/
 # Probe run outputs (raw HTML sizes, IPs, timestamps — reproducible, not source)
 scripts/probes/logs/
 
+# Daily publish logs (runtime output, not source)
+logs/*.log
+
 # IDE / OS
 .idea/
 .vscode/
